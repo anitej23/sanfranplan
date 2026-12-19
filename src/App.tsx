@@ -4,6 +4,7 @@ import type { Stop } from "@/data/types";
 import { isStop } from "@/data/types";
 import { BottomNav, type View } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { NotesDialog } from "@/components/NotesDialog";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -77,6 +78,7 @@ export default function App() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-xl pb-[calc(72px+env(safe-area-inset-bottom))]">
+      <ErrorBoundary resetKey={view}>
       {view !== "itinerary" && (
         <Header dark={theme.dark} onToggleTheme={theme.toggle} onShare={share} onExport={exportTrip} onSettings={() => setSettingsOpen(true)} />
       )}
@@ -93,6 +95,8 @@ export default function App() {
         <ExpensesView items={expenses} onAdd={(e) => setExpenses((x) => [e, ...x])} onRemove={(id) => setExpenses((x) => x.filter((e) => e.id !== id))} />
       )}
       {view === "more" && <MoreView onSettings={() => setSettingsOpen(true)} />}
+
+      </ErrorBoundary>
 
       <BottomNav view={view} onChange={setView} />
 

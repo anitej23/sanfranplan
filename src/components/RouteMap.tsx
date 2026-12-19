@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import L from "leaflet";
 import { AttributionControl, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
@@ -14,23 +14,41 @@ const LIGHT = `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.
 const DARK = `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${KEY}`;
 const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
+// Leaflet can finish a zoom animation after the map is removed (e.g. leaving the Map tab mid-zoom).
+// Skip those late callbacks instead of throwing.
+type Guarded = { _mapPane?: HTMLElement; _onZoomTransitionEnd: (...a: unknown[]) => void; _guarded?: boolean };
+const proto = L.Map.prototype as unknown as Guarded;
+if (!proto._guarded) {
+  const orig = proto._onZoomTransitionEnd;
+  proto._onZoomTransitionEnd = function (this: Guarded, ...a: unknown[]) {
+    if (!this._mapPane) return;
+    return orig.apply(this, a);
+  };
+  proto._guarded = true;
+}
+
 function Controller({ points, active, fitKey }: { points: LatLng[]; active: LatLng | null; fitKey: string }) {
   const map = useMap();
   useEffect(() => {
     const t = setTimeout(() => {
-      map.invalidateSize();
-      if (points.length > 1) map.fitBounds(points, { padding: [36, 36] });
-      else if (points.length === 1) map.setView(points[0], 12);
-      else map.setView([37.7749, -122.4194], 10);
+      try {
+        map.invalidateSize();
+        if (points.length > 1) map.fitBounds(points, { padding: [36, 36], animate: false });
+        else if (points.length === 1) map.setView(points[0], 12, { animate: false });
+        else map.setView([37.7749, -122.4194], 10, { animate: false });
+      } catch { /* map gone */ }
     }, 60);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
   useEffect(() => {
-    if (active) map.flyTo(active, Math.max(map.getZoom(), 12), { duration: 0.7 });
-    return () => { map.stop(); };
+    if (active) {
+      try { map.flyTo(active, Math.max(map.getZoom(), 12), { duration: 0.7 }); } catch { /* map gone */ }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.[0], active?.[1]]);
+  // Layout cleanup runs before the map is removed, so any running animation stops safely.
+  useLayoutEffect(() => () => { try { map.stop(); } catch { /* already removed */ } }, [map]);
   return null;
 }
 
