@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SF Bay Area Trip</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1b1d21;--muted:#6a6f78;--line:#e4e2dc;--accent:#c2410c;--accent-soft:#fdeee4;--ok:#15803d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceae5;--muted:#9aa0aa;--line:#2a2e36;--accent:#fb923c;--accent-soft:#2a1d14;--ok:#4ade80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+h1{margin:0;font-size:20px;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+nav.main{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5}
+nav.main button,.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+nav.main button.on,.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:6px;padding:4px 12px 12px;overflow-x:auto}
+.chips button{padding:6px 12px;text-align:center;line-height:1.2}
+.chips small{display:block;font-size:11px;opacity:.8}
+main{padding:0 12px 40px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.day-title{font-size:18px;font-weight:650;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.stop{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.stop:first-of-type{border-top:0}
+.time{flex:0 0 84px;font-weight:600;font-size:14px;color:var(--accent)}
+.what{flex:1}
+.what .note{color:var(--muted);font-size:13.5px;margin-top:2px}
+.what.done{opacity:.45;text-decoration:line-through}
+.stop input{width:22px;height:22px;accent-color:var(--ok);flex:0 0 auto;margin-top:1px}
+.opt{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted);margin-left:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px;border-top:0}
+td:first-child{font-weight:600;white-space:nowrap}
+.intro{color:var(--muted);font-size:14px;margin:0 2px 12px}
+a{color:var(--accent)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>SF Bay Area trip</h1>
+  <div class="sub">Dec 25 to Jan 3 · 16 people, 4 cars · times are estimates</div>
+</header>
+<nav class="main" id="tabs"></nav>
+<main id="view"></main>
+
+<script>
+const DATA = {
+  days: [
+    {date:"2026-12-25", label:"Fri Dec 25", short:"Fri 25", title:"Arrive", base:"SF hotel", drive:"",
+     stops:[{t:"9:00 pm", w:"Arrive in SF and check in", n:"Nothing planned."}]},
+    {date:"2026-12-26", label:"Sat Dec 26", short:"Sat 26", title:"San Francisco classics", base:"SF hotel", drive:"20 min to Sausalito, then in the city",
+     stops:[
+      {t:"9:30 am", w:"Golden Gate Bridge from Battery Spencer", n:"If parking is full, use the Vista Point lot. Morning fog is common."},
+      {t:"11:00 am", w:"Sausalito waterfront and lunch"},
+      {t:"2:00 pm", w:"Fisherman's Wharf, Pier 39 sea lions, Ghirardelli Square", n:"Check Ghirardelli hours."},
+      {t:"4:30 pm", w:"Powell-Hyde cable car, walk down Lombard Street"},
+      {t:"6:15 pm", w:"Chinatown: Grant Ave, a tea shop, dinner for 16", n:"Reserve ahead."}]},
+    {date:"2026-12-27", label:"Sun Dec 27", short:"Sun 27", title:"Palace, Cal Academy, the park", base:"SF hotel", drive:"15 to 25 min between stops",
+     stops:[
+      {t:"10:00 am", w:"Palace of Fine Arts"},
+      {t:"11:00 am", w:"California Academy of Sciences", n:"Opens at 11 today. Book planetarium shows with tickets."},
+      {t:"2:15 pm", w:"Golden Gate Park and the tea garden"},
+      {t:"4:00 pm", w:"Lands End and Sutro Baths ruins"},
+      {t:"Evening", w:"Dinner. Pack an overnight bag per family for Tahoe."}]},
+    {date:"2026-12-28", label:"Mon Dec 28", short:"Mon 28", title:"Drive to Lake Tahoe", base:"Tahoe hotel", drive:"3.5 to 6 hr",
+     stops:[
+      {t:"8:00 am", w:"Leave SF for Tahoe", n:"Carry chains. Check Caltrans QuickMap before leaving."},
+      {t:"12:30 pm", w:"Arrive, lunch, check in", n:"Later if there is snow."},
+      {t:"3:00 pm", w:"Lakeside walk and dinner near the hotel"}]},
+    {date:"2026-12-29", label:"Tue Dec 29", short:"Tue 29", title:"Heavenly, then San Jose", base:"San Jose hotel", drive:"3.5 to 5 hr",
+     stops:[
+      {t:"9:00 am", w:"Heavenly gondola", n:"Often closes in wind or low visibility. Skip it if so."},
+      {t:"11:00 am", w:"Leave Tahoe"},
+      {t:"5:30 pm", w:"San Jose hotel, dinner at Santana Row"}]},
+    {date:"2026-12-30", label:"Wed Dec 30", short:"Wed 30", title:"Monterey and Carmel", base:"San Jose hotel", drive:"About 1.25 hr each way",
+     stops:[
+      {t:"8:30 am", w:"Leave San Jose"},
+      {t:"10 am to 2 pm", w:"Monterey Bay Aquarium", n:"Timed tickets bought online in advance."},
+      {t:"2:30 pm", w:"17-Mile Drive", n:"Per-car fee. Check the closing time."},
+      {t:"4:30 pm", w:"Carmel-by-the-Sea walk and dinner"},
+      {t:"9:00 pm", w:"Back in San Jose"}]},
+    {date:"2026-12-31", label:"Thu Dec 31", short:"Thu 31", title:"Big Sur and New Year's Eve", base:"San Jose hotel", drive:"2 to 2.5 hr each way",
+     stops:[
+      {t:"8:00 am", w:"Leave San Jose", n:"Check Caltrans QuickMap for Highway 1 the night before."},
+      {t:"10:00 am", w:"Bixby Creek Bridge"},
+      {t:"11:00 am", w:"Big Sur pullouts and lunch"},
+      {t:"2:00 pm", w:"Drive back"},
+      {t:"7:30 pm", w:"New Year's Eve dinner in San Jose", n:"Reserve for 16."}]},
+    {date:"2027-01-01", label:"Fri Jan 1", short:"Fri 1", title:"Temple, Napa, back to SF", base:"SF hotel", drive:"San Jose to Livermore 45 min, to Napa about 1.25 hr, to SF about 1.25 hr",
+     stops:[
+      {t:"7:30 am", w:"Check out of San Jose"},
+      {t:"8:30 am", w:"Shiva temple stop in Livermore", n:"Hours not published. Call (925) 449-6255. Confirm the Shiva Murugan temple's location and hours before choosing."},
+      {t:"11:00 am", w:"Napa Valley: lunch and one or two wineries", n:"New Year's Day hours may be limited. Confirm and reserve."},
+      {t:"4:00 pm", w:"Drive to SF, check in"},
+      {t:"Cousins", w:"Fly out (time to confirm)"}]},
+    {date:"2027-01-02", label:"Sat Jan 2", short:"Sat 2", title:"Alcatraz", base:"SF hotel", drive:"10 to 30 min",
+     stops:[
+      {t:"8:30 am", w:"Alcatraz, your family only", n:"Earliest sailing from Pier 33."},
+      {t:"1:00 pm", w:"Muir Woods trail", opt:true, n:"Parking reservation per car at GoMuirWoods.com."},
+      {t:"4:00 pm", w:"Sausalito snack or dinner", opt:true}]},
+    {date:"2027-01-03", label:"Sun Jan 3", short:"Sun 3", title:"Fly home", base:"", drive:"",
+     stops:[{t:"Morning", w:"Fly home from SFO", n:"Return the cars with time to spare."}]}
+  ],
+  rain: [
+    ["Dec 26","Bridge views suffer in rain and fog.","Keep Sausalito lunch, the wharf, cable car and Chinatown. Redo the bridge stop on Jan 2 if it clears."],
+    ["Dec 27","Cal Academy is indoors. Lands End and the tea garden are not.","Keep Palace of Fine Arts and Cal Academy. Skip Lands End."],
+    ["Dec 28","Rain in town means snow higher up. Chains likely.","Leave by 8 am, carry chains, check Caltrans. If roads close, wait."],
+    ["Dec 29","The gondola often closes for wind or visibility.","Skip it and leave Tahoe early."],
+    ["Dec 30","Aquarium is indoors. 17-Mile Drive views are weak.","Do the aquarium, then Carmel shops. Skip the drive if visibility is poor."],
+    ["Dec 31","Highway 1 can close in heavy rain.","Swap to Winchester Mystery House (indoor) and a long dinner."],
+    ["Jan 1","Tasting rooms and the temple are indoors. Napa River can flood.","Keep both, book indoor tours, leave early."],
+    ["Jan 2","Alcatraz can cancel in high wind or fog. Muir Woods gets slippery.","Keep Alcatraz. Swap Muir Woods for the Exploratorium."]
+  ],
+  rainNote: "Pack a hooded rain jacket per person, waterproof shoes, spare socks and a towel in each car.",
+  book: [
+    ["Alcatraz (your family)","Sat Jan 2","Closed Dec 25 and Jan 1. Adults from about $47.95. Book only at alcatrazcitycruises.com."],
+    ["Monterey Bay Aquarium","Wed Dec 30","Timed tickets online, about $65 per adult."],
+    ["Cal Academy","Sun Dec 27","Open 11 am to 6 pm. Book planetarium shows."],
+    ["Napa wineries","Fri Jan 1","Reserve for 16. Confirm Jan 1 hours."],
+    ["Shiva temple","Fri Jan 1","Livermore: (925) 449-6255, hours not published."],
+    ["Muir Woods parking","Sat Jan 2","Reservation per car, GoMuirWoods.com. Entry $15 for ages 16 and up."],
+    ["Big Sur","Thu Dec 31","No ticket. Check Caltrans QuickMap."],
+    ["Group dinners","Dec 26, Dec 31","Reserve a room or two tables of eight."],
+    ["Tahoe hotel","Mon Dec 28","Check the cancellation policy in case of storms."]
+  ],
+  food: [
+    ["Ferry Building Marketplace","Embarcadero, SF","Many vendors, so picky eaters each choose."],
+    ["Burma Superstar","Richmond, SF","Tea leaf salad, many vegetarian dishes. Reserve."],
+    ["Golden Boy Pizza","North Beach, SF","Cheap square slices kids like."],
+    ["Tartine Bakery","Mission, SF","Pastries and bread."],
+    ["Mitchell's Ice Cream","Mission, SF","Ube and mango flavors."],
+    ["Dosa","SF","South Indian dosas."],
+    ["In-N-Out","Fisherman's Wharf","Safe pick for the pickiest eater."],
+    ["Oxbow Public Market","Napa","Food hall for Napa day."],
+    ["Gott's Roadside","St. Helena or Napa","Burgers and sides."],
+    ["Bouchon Bakery","Yountville","Quick Napa lunch."]
+  ],
+  food_note: "Hours were not checked for Dec 25 to Jan 1. Call before you go.",
+  extras: [
+    ["Winchester Mystery House","San Jose","Open 10 to 4 on weekdays. Good rain backup."],
+    ["Painted Ladies and Twin Peaks","SF","Quick evening stop."],
+    ["Computer History Museum","Mountain View","Closed Mon and Tue."],
+    ["Stanford campus","Palo Alto","Easy walk."],
+    ["Tandem paragliding","Daly City","About $189 each, weather decides."],
+    ["Zip lining","Felton","Mount Hermon, about an hour south of San Jose. Confirm winter days."],
+    ["Exploratorium","Pier 15, SF","Rain-day backup near Alcatraz."],
+    ["Tahoe snow play","Tahoe","Tubing at the top of the Heavenly gondola, seasonal."]
+  ]
+};
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)||"null"); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+
+const TABS = [["days","Days"],["rain","Rain plan"],["book","Bookings"],["food","Food"],["extras","Extras"]];
+let tab = "days", dayIdx = 0;
+
+function todayIndex(){
+  const now = new Date();
+  const iso = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const i = DATA.days.findIndex(d => d.date === iso);
+  return i;
+}
+
+function renderTabs(){
+  const nav = $("#tabs"); nav.replaceChildren();
+  TABS.forEach(([id,label]) => {
+    const b = el("button", id===tab?"on":"", label);
+    b.onclick = () => { tab = id; render(); };
+    nav.appendChild(b);
+  });
+}
+
+function renderDays(v){
+  const chips = el("div","chips");
+  DATA.days.forEach((d,i) => {
+    const b = el("button", i===dayIdx?"on":"");
+    b.appendChild(document.createTextNode(d.short));
+    b.onclick = () => { dayIdx = i; render(); };
+    chips.appendChild(b);
+  });
+  v.appendChild(chips);
+  const d = DATA.days[dayIdx];
+  const card = el("div","card");
+  card.appendChild(el("p","day-title", d.label+": "+d.title));
+  const meta = el("div","meta");
+  if (d.base) meta.appendChild(el("span","tag","Stay: "+d.base));
+  if (d.drive) meta.appendChild(el("span","tag","Drive: "+d.drive));
+  card.appendChild(meta);
+  const done = store.get("done") || {};
+  d.stops.forEach((s,si) => {
+    const key = d.date+"#"+si;
+    const row = el("div","stop");
+    row.appendChild(el("div","time", s.t));
+    const what = el("div","what"+(done[key]?" done":""));
+    const line = el("div","",s.w);
+    if (s.opt) line.appendChild(el("span","opt","optional"));
+    what.appendChild(line);
+    if (s.n) what.appendChild(el("div","note",s.n));
+    row.appendChild(what);
+    const cb = document.createElement("input"); cb.type="checkbox"; cb.checked = !!done[key];
+    cb.onchange = () => { const m = store.get("done")||{}; if (cb.checked) m[key]=1; else delete m[key]; store.set("done",m); what.classList.toggle("done", cb.checked); };
+    row.appendChild(cb);
+    card.appendChild(row);
+  });
+  v.appendChild(card);
+}
+
+function renderTable(v, heads, rows, intro, outro){
+  if (intro) v.appendChild(el("p","intro",intro));
+  const card = el("div","card");
+  const t = el("table");
+  const hr = el("tr"); heads.forEach(h => hr.appendChild(el("th","",h))); t.appendChild(hr);
+  rows.forEach(r => { const tr = el("tr"); r.forEach(c => tr.appendChild(el("td","",c))); t.appendChild(tr); });
+  card.appendChild(t); v.appendChild(card);
+  if (outro) v.appendChild(el("p","intro",outro));
+}
+
+function render(){
+  renderTabs();
+  const v = $("#view"); v.replaceChildren();
+  if (tab==="days") renderDays(v);
+  else if (tab==="rain") renderTable(v,["Day","If wet","Swap"],DATA.rain,"Forecast so far only runs through Dec 25. Recheck each night.",DATA.rainNote);
+  else if (tab==="book") renderTable(v,["What","When","Note"],DATA.book,"Book Alcatraz and the aquarium first.");
+  else if (tab==="food") renderTable(v,["Spot","Area","Why"],DATA.food,null,DATA.food_note);
+  else renderTable(v,["Idea","Where","Note"],DATA.extras,"Add these if there is time.");
+  window.scrollTo(0,0);
+}
+
+const ti = todayIndex(); if (ti >= 0) dayIdx = ti;
+render();
+</script>
+</body>
+</html>
