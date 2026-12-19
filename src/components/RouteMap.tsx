@@ -1,0 +1,81 @@
+import { useEffect, useMemo } from "react";
+import L from "leaflet";
+import { AttributionControl, MapContainer, Marker, Polyline, TileLayer, ZoomControl, useMap } from "react-leaflet";
+import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
+import type { Day } from "@/data/types";
+import { pos, fmtMiles, type LatLng } from "@/lib/geo";
+import { routeMiles, stopsOf } from "@/lib/trip-utils";
+import { cn } from "@/lib/utils";
+
+const LIGHT = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+const DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+function Controller({ points, active, fitKey }: { points: LatLng[]; active: LatLng | null; fitKey: string }) {
+  const map = useMap();
+  useEffect(() => {
+    const t = setTimeout(() => {
+      map.invalidateSize();
+      if (points.length > 1) map.fitBounds(points, { padding: [36, 36] });
+      else if (points.length === 1) map.setView(points[0], 12);
+      else map.setView([37.7749, -122.4194], 10);
+    }, 60);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
+  useEffect(() => {
+    if (active) map.flyTo(active, Math.max(map.getZoom(), 12), { duration: 0.7 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.[0], active?.[1]]);
+  return null;
+}
+
+interface Props {
+  day: Day;
+  dayNumber: number;
+  dark: boolean;
+  activeId: string | null;
+  onSelect: (id: string) => void;
+  /** Tailwind height classes for the map box. */
+  heightClass: string;
+  expanded?: boolean;
+  onToggleExpand?: () => void;
+}
+
+export function RouteMap({ day, dayNumber, dark, activeId, onSelect, heightClass, expanded, onToggleExpand }: Props) {
+  const stops = useMemo(() => stopsOf(day), [day]);
+  const points = useMemo(() => stops.map(pos), [stops]);
+  const active = stops.find((s) => s.id === activeId);
+  const total = routeMiles(day);
+
+  const icon = (n: number, on: boolean) =>
+    L.divIcon({ className: "", html: `<div class="pin ${on ? "active" : ""}">${n}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+
+  return (
+    <div className={cn("relative w-full overflow-hidden rounded-lg border border-border transition-[height] duration-300", heightClass)}>
+      <MapContainer center={[37.7749, -122.4194]} zoom={10} scrollWheelZoom={false} className="h-full w-full" zoomControl={false} attributionControl={false}>
+        <ZoomControl position="bottomleft" />
+        <AttributionControl position="bottomright" prefix={false} />
+        <TileLayer key={dark ? "dark" : "light"} url={dark ? DARK : LIGHT} attribution={ATTR} subdomains="abcd" maxZoom={19} />
+        {points.length > 1 && <Polyline positions={points} pathOptions={{ color: dark ? "#fb923c" : "#c2410c", weight: 3, dashArray: "6 8", opacity: 0.9 }} />}
+        {stops.map((s, i) => (
+          <Marker key={s.id} position={pos(s)} icon={icon(i + 1, s.id === activeId)} eventHandlers={{ click: () => onSelect(s.id) }} />
+        ))}
+        <Controller points={points} active={active ? pos(active) : null} fitKey={`${day.id}-${heightClass}`} />
+      </MapContainer>
+
+      <div className="pointer-events-none absolute left-2 top-2 z-[500] max-w-[70%] truncate rounded-full border border-border bg-card/95 px-3 py-1 text-xs font-medium shadow">
+        {stops.length ? `Day ${dayNumber} Map • ${fmtMiles(total)} total` : `Day ${dayNumber} • no pinned stops`}
+      </div>
+      {onToggleExpand && (
+        <button
+          onClick={onToggleExpand}
+          className="absolute right-2 top-2 z-[500] flex h-9 items-center gap-1 rounded-full border border-border bg-card/95 px-3 text-xs font-medium shadow"
+        >
+          {expanded ? <ChevronsDownUp className="h-3.5 w-3.5" /> : <ChevronsUpDown className="h-3.5 w-3.5" />}
+          {expanded ? "Collapse Map" : "Expand Map"}
+        </button>
+      )}
+    </div>
+  );
+}

@@ -23,17 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Collect site files
-        run: |
-          mkdir _site
-          cp index.html manifest.webmanifest _site/
-          if [ -f sw.js ]; then cp sw.js _site/; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
       - id: deployment
         uses: actions/deploy-pages@v4
