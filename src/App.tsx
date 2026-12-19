@@ -10,6 +10,8 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useTheme } from "@/hooks/useTheme";
 import { ExpensesView, type Expense } from "@/views/ExpensesView";
 import { ItineraryView, type Selection } from "@/views/ItineraryView";
+import { FoodView } from "@/views/FoodView";
+import { LunchSheet } from "@/components/LunchSheet";
 import { MapView } from "@/views/MapView";
 import { MoreView } from "@/views/MoreView";
 import { SavedView } from "@/views/SavedView";
@@ -31,6 +33,7 @@ export default function App() {
   const [expenses, setExpenses] = useLocalStorage<Expense[]>("sf-expenses", []);
   const [notesFor, setNotesFor] = useState<Stop | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [lunchOpen, setLunchOpen] = useState(false);
   const [toast, setToast] = useState("");
 
   const day = useMemo(() => DAYS.find((d) => d.id === dayId) ?? DAYS[0], [dayId]);
@@ -38,6 +41,7 @@ export default function App() {
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2200); };
   const pickDay = (id: string) => { setDayId(id); setSelection({ id: null, source: null }); };
   const select = (id: string, source: "map" | "card") => setSelection({ id, source });
+  const showOnMap = (id: string) => { setSelection({ id, source: "card" }); setView("map"); };
   const toggleSave = (id: string) => setSaved((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const toggleBooked = (n: string) => setBooked((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n]));
 
@@ -69,7 +73,7 @@ export default function App() {
 
   const reset = () => { setNotes({}); setSaved([]); setBooked([]); setExpenses([]); setSettingsOpen(false); say("Cleared"); };
 
-  const shared = { day, dayId, onDay: pickDay, dark: theme.dark, selection, onSelect: select, notes, saved, onNotes: setNotesFor, onToggleSave: toggleSave };
+  const shared = { day, dayId, onDay: pickDay, dark: theme.dark, selection, onSelect: select, notes, saved, onNotes: setNotesFor, onToggleSave: toggleSave, onShowMap: showOnMap };
 
   return (
     <div className="mx-auto min-h-dvh max-w-xl pb-[calc(72px+env(safe-area-inset-bottom))]">
@@ -79,10 +83,11 @@ export default function App() {
       {view === "itinerary" && (
         <>
           <Header dark={theme.dark} onToggleTheme={theme.toggle} onShare={share} onExport={exportTrip} onSettings={() => setSettingsOpen(true)} />
-          <ItineraryView {...shared} />
+          <ItineraryView {...shared} onLunch={() => setLunchOpen(true)} />
         </>
       )}
       {view === "map" && <MapView {...shared} />}
+      {view === "food" && <FoodView dayId={dayId} />}
       {view === "saved" && <SavedView saved={saved} booked={booked} onToggleBooked={toggleBooked} />}
       {view === "expenses" && (
         <ExpensesView items={expenses} onAdd={(e) => setExpenses((x) => [e, ...x])} onRemove={(id) => setExpenses((x) => x.filter((e) => e.id !== id))} />
@@ -97,6 +102,7 @@ export default function App() {
         onChange={(v) => notesFor && setNotes((n) => ({ ...n, [notesFor.id]: v }))}
         onClose={() => setNotesFor(null)}
       />
+      <LunchSheet day={day} open={lunchOpen} onOpenChange={setLunchOpen} />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} pref={theme.pref} onPref={theme.setPref} onReset={reset} />
 
       {toast && (

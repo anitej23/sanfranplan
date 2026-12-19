@@ -37,9 +37,10 @@ interface Props {
   onSelect: (id: string) => void;
   onNotes: (stop: Stop) => void;
   onToggleSave: (id: string) => void;
+  onShowMap: (id: string) => void;
 }
 
-export function Timeline({ day, activeId, notes, saved, onSelect, onNotes, onToggleSave }: Props) {
+export function Timeline({ day, activeId, notes, saved, onSelect, onNotes, onToggleSave, onShowMap }: Props) {
   let n = 0;
   let prev: Stop | null = null;
   const lastIdx = day.items.length - 1;
@@ -89,6 +90,7 @@ export function Timeline({ day, activeId, notes, saved, onSelect, onNotes, onTog
                   onSelect={() => onSelect(item.id)}
                   onNotes={() => onNotes(item)}
                   onToggleSave={() => onToggleSave(item.id)}
+                  onShowMap={() => onShowMap(item.id)}
                 />
               </div>
             </div>

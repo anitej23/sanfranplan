@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { Utensils } from "lucide-react";
 import type { Day, Stop } from "@/data/types";
 import { DAYS } from "@/data/trip";
+import { MEALS } from "@/data/food";
 import { DayTabs } from "@/components/DayTabs";
-import { RouteMap } from "@/components/RouteMap";
 import { Timeline } from "@/components/Timeline";
+import { Button } from "@/components/ui/button";
 
 export interface Selection { id: string | null; source: "map" | "card" | null }
 
@@ -18,13 +20,14 @@ interface Props {
   saved: string[];
   onNotes: (s: Stop) => void;
   onToggleSave: (id: string) => void;
+  onShowMap: (id: string) => void;
+  onLunch: () => void;
 }
 
-export function ItineraryView({ day, dayId, onDay, dark, selection, onSelect, notes, saved, onNotes, onToggleSave }: Props) {
-  const [expanded, setExpanded] = useState(false);
-  const dayNumber = DAYS.findIndex((d) => d.id === day.id) + 1;
+export function ItineraryView({ day, dayId, onDay, selection, onSelect, notes, saved, onNotes, onToggleSave, onShowMap, onLunch }: Props) {
+  const meals = MEALS[day.id];
+  const hasFood = !!meals && (meals.lunch.length > 0 || (meals.dinner?.length ?? 0) > 0);
 
-  // Tapping a map pin scrolls its card into view.
   useEffect(() => {
     if (selection.source === "map" && selection.id) {
       document.getElementById(`card-${selection.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -34,25 +37,20 @@ export function ItineraryView({ day, dayId, onDay, dark, selection, onSelect, no
   return (
     <div>
       <div className="sticky top-0 z-30 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="px-3 pt-2">
-          <RouteMap
-            day={day}
-            dayNumber={dayNumber}
-            dark={dark}
-            activeId={selection.id}
-            onSelect={(id) => onSelect(id, "map")}
-            heightClass={expanded ? "h-[46dvh]" : "h-[150px]"}
-            expanded={expanded}
-            onToggleExpand={() => setExpanded((e) => !e)}
-          />
-        </div>
         <DayTabs days={DAYS} value={dayId} onChange={onDay} />
       </div>
-      <div className="px-4 pt-3">
-        <h2 className="text-base font-semibold">{day.label}: {day.title}</h2>
-        <p className="text-xs text-muted-foreground">
-          {[day.base && `Stay: ${day.base}`, day.drive && `Drive: ${day.drive}`].filter(Boolean).join(" · ")}
-        </p>
+      <div className="flex items-start justify-between gap-3 px-4 pt-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold">{day.label}: {day.title}</h2>
+          <p className="text-xs text-muted-foreground">
+            {[day.base && `Stay: ${day.base}`, day.drive && `Drive: ${day.drive}`].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        {hasFood && (
+          <Button size="sm" onClick={onLunch} className="shrink-0">
+            <Utensils className="h-4 w-4" />Lunch
+          </Button>
+        )}
       </div>
       <Timeline
         day={day}
@@ -62,6 +60,7 @@ export function ItineraryView({ day, dayId, onDay, dark, selection, onSelect, no
         onSelect={(id) => onSelect(id, "card")}
         onNotes={onNotes}
         onToggleSave={onToggleSave}
+        onShowMap={onShowMap}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import { Navigation } from "lucide-react";
-import { BOOKINGS, DAYS, EXTRAS, FOOD, FOOD_NOTE } from "@/data/trip";
+import { BOOKINGS, DAYS, EXTRAS } from "@/data/trip";
 import { isStop } from "@/data/types";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -7,8 +7,8 @@ import { directionsUrl } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-type Sub = "starred" | "bookings" | "food" | "extras";
-const SUBS: [Sub, string][] = [["starred", "Starred"], ["bookings", "Bookings"], ["food", "Food"], ["extras", "Extras"]];
+type Sub = "starred" | "bookings" | "extras";
+const SUBS: [Sub, string][] = [["starred", "Starred"], ["bookings", "Bookings"], ["extras", "Extras"]];
 
 function Rows({ rows }: { rows: [string, string, string][] }) {
   return (
@@ -96,7 +96,6 @@ export function SavedView({ saved, booked, onToggleBooked }: Props) {
         </div>
       )}
 
-      {sub === "food" && (<><p className="mb-2 text-sm text-muted-foreground">{FOOD_NOTE}</p><Rows rows={FOOD} /></>)}
       {sub === "extras" && (<><p className="mb-2 text-sm text-muted-foreground">Add these if there is time.</p><Rows rows={EXTRAS} /></>)}
     </div>
   );

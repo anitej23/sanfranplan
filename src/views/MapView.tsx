@@ -18,6 +18,7 @@ interface Props {
   saved: string[];
   onNotes: (s: Stop) => void;
   onToggleSave: (id: string) => void;
+  onShowMap?: (id: string) => void;
 }
 
 export function MapView({ day, dayId, onDay, dark, selection, onSelect, notes, saved, onNotes, onToggleSave }: Props) {
