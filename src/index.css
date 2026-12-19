@@ -55,3 +55,6 @@
 .dark .leaflet-bar a { background: #1e293b; color: #e2e8f0; border-color: #334155; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* Dark mode for plain OpenStreetMap tiles (no key): invert and tint the tile images */
+.osm-dark { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }

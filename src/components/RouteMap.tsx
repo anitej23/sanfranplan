@@ -7,9 +7,18 @@ import { pos, fmtMiles, type LatLng } from "@/lib/geo";
 import { routeMiles, stopsOf } from "@/lib/trip-utils";
 import { cn } from "@/lib/utils";
 
-const LIGHT = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-const DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// Optional free CARTO key (carto.com/basemaps/apikey). Set VITE_CARTO_KEY to use CARTO tiles.
+// Without a key the map falls back to OpenStreetMap tiles, which need no key.
+const KEY = (import.meta.env.VITE_CARTO_KEY as string | undefined)?.trim();
+const LIGHT = KEY
+  ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${KEY}`
+  : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const DARK = KEY
+  ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${KEY}`
+  : LIGHT;
+const ATTR = KEY
+  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function Controller({ points, active, fitKey }: { points: LatLng[]; active: LatLng | null; fitKey: string }) {
   const map = useMap();
@@ -56,7 +65,7 @@ export function RouteMap({ day, dayNumber, dark, activeId, onSelect, heightClass
       <MapContainer center={[37.7749, -122.4194]} zoom={10} scrollWheelZoom={false} className="h-full w-full" zoomControl={false} attributionControl={false}>
         <ZoomControl position="bottomleft" />
         <AttributionControl position="bottomright" prefix={false} />
-        <TileLayer key={dark ? "dark" : "light"} url={dark ? DARK : LIGHT} attribution={ATTR} subdomains="abcd" maxZoom={19} />
+        <TileLayer key={dark ? "dark" : "light"} url={dark ? DARK : LIGHT} attribution={ATTR} maxZoom={19} className={dark && !KEY ? "osm-dark" : ""} />
         {points.length > 1 && <Polyline positions={points} pathOptions={{ color: dark ? "#fb923c" : "#c2410c", weight: 3, dashArray: "6 8", opacity: 0.9 }} />}
         {stops.map((s, i) => (
           <Marker key={s.id} position={pos(s)} icon={icon(i + 1, s.id === activeId)} eventHandlers={{ click: () => onSelect(s.id) }} />
