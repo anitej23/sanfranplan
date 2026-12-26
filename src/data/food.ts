@@ -20,7 +20,7 @@ export const RATING_NOTE =
 export const MEALS: Record<string, DayMeals> = {
   d25: { when: "Arrive 9 pm. Nothing planned.", lunch: [] },
   d26: {
-    when: "VEG DAY. Lunch about 11:30 in Chinatown, dinner 6:30 at the Wharf.",
+    when: "VEG DAY. Dim sum about 12:15 at the north end of Chinatown, dinner 6:15 at the Wharf.",
     lunch: [
       { name: "House of Dim Sum", area: "Chinatown, 735 Jackson St", note: "Veg dim sum. GF items are marked. Ask which are fried.", tag: "Veg + GF" },
       { name: "Great Eastern", area: "Chinatown", note: "Old-school Cantonese dim sum. Ask for veg dishes. Call about 16.", rating: "Time Out pick" },

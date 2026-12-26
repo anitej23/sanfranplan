@@ -1,32 +1,27 @@
 /** "What to see and look for" per stop, keyed by stop id. */
 export const SEE: Record<string, string[]> = {
-  "s26-1": [
-    "Grant Avenue lanterns and shopfronts, mostly covered from the rain.",
-    "Ross Alley and the fortune cookie factory, a tiny working bakery.",
-    "Waverly Place has temples above the shops, so look up at the balconies.",
-  ],
+  "s26-1": ["The green-tiled gate with dragons and fish on the roof, a gift from Taiwan in 1970.", "Photo from the middle of Grant Ave looking north."],
   "s26-2": [
-    "Dragon Gate at Grant Avenue and Bush Street, the official entrance.",
-    "Tea shops on Grant offer tastings. Bakeries sell egg tarts.",
+    "Grant Avenue lanterns and shopfronts, mostly covered from the rain.",
+    "Waverly Place has temples above the shops, so look up at the balconies.",
+    "Ross Alley and the fortune cookie factory, a tiny working bakery.",
   ],
-  "s26-3": [
+  "s26-3": ["Ask for vegetable dumplings, rice rolls and tofu dishes.", "Check which GF items are fried in a shared fryer."],
+  "s26-4": [
     "French Gothic Revival cathedral with large stained-glass windows.",
     "The indoor and outdoor labyrinths you can walk.",
     "The gilded Ghiberti door copies at the main entrance.",
   ],
-  "s26-4": [
-    "Huntington Park's fountain, across from the cathedral.",
-    "The Fairmont lobby, one of the grand old Nob Hill hotels.",
+  "s26-5": ["Huntington Park's fountain, across from the cathedral.", "The Fairmont lobby next door is worth a peek."],
+  "s26-6": [
+    "The crooked block has 8 tight turns between Hyde and Leavenworth.",
+    "Walk down the steps beside the curves for the best photos.",
+    "Views of Coit Tower and the bay from the top.",
   ],
-  "s26-5": [
-    "Lombard Street's crooked block has 8 tight turns between Hyde and Leavenworth.",
-    "Walk down the stairs beside the curves for the best photos.",
-    "Views of Alcatraz and the bay from the top of Russian Hill.",
-  ],
-  "s26-6": ["Hot fudge sundaes and free chocolate samples.", "The old factory sign is a good photo at night."],
-  "s26-7": ["Sea lions on the docks, often loud and in big groups.", "Musee Mecanique at Pier 45: old arcade machines, free to enter."],
-  "s26-8": ["Ask for the group menu. Veg pizza and pasta, GF pasta and risotto."],
-  "s26-9": ["Projection mapping and music fill the whole cathedral."],
+  "s26-7": ["Hot fudge sundaes and free chocolate samples.", "The old factory sign is a good photo after dark."],
+  "s26-8": ["Sea lions on the docks, often loud and in big groups.", "Bay views toward Alcatraz as the light fades."],
+  "s26-9": ["Ask for the group menu. Veg pizza and pasta, GF pasta and risotto."],
+  "s26-11": ["Projection mapping and music fill the whole cathedral."],
   "s27-1": [
     "The bridge is painted International Orange and opened in 1937.",
     "Look for fog spilling under the span and ships passing through.",
@@ -34,10 +29,11 @@ export const SEE: Record<string, string[]> = {
   ],
   "s27-2": ["The rotunda and colonnade, built for the 1915 Panama-Pacific Exposition.", "The lagoon has swans and ducks."],
   "s27-3": ["Gluten-free pasta and pinsa, so the GF person can order anything."],
-  "s27-4": ["The Sutro Baths ruins by the water.", "The Lands End labyrinth and views of the Golden Gate.", "Mile Rock Beach steps if the trail is not muddy."],
-  "s27-5": ["The row of Victorian houses with the downtown skyline behind.", "The best photo is from the top of the park's slope."],
+  "s27-4": ["The arched drum bridge, five-story pagoda and koi ponds.", "Tea and snacks at the tea house.", "The oldest public Japanese garden in the US."],
+  "s27-5": ["The Sutro Baths ruins by the water.", "The Lands End labyrinth and views of the Golden Gate."],
   "s27-6": ["A 360-degree view of the whole city and bay.", "Windy and cold at sunset, bring layers."],
-  "s27-7": ["Dishes come around on carts, dim sum style. Pick what looks good.", "The fried quail is the signature dish."],
+  "s27-7": ["The row of Victorian houses with the downtown skyline behind.", "Lights come on in the skyline at dusk."],
+  "s27-8": ["Dishes come around on carts, dim sum style.", "The fried quail is the signature dish."],
   "s28-1": ["Old-growth redwoods, some over 1,000 years old.", "Stay on the boardwalk loop when it is wet."],
   "s28-2": ["Many stalls, so everyone picks their own lunch.", "A deck on the Napa River."],
   "s28-3": ["Ask about non-alcoholic tastings for kids and drivers."],
