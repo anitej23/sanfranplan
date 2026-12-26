@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { DAYS } from "@/data/trip";
-import { GOOD_FOOD, MEALS, RATING_NOTE } from "@/data/food";
+import { GF_FOOD, GOOD_FOOD, MEALS, RATING_NOTE } from "@/data/food";
 import { MealList, SpotRow } from "@/components/LunchSheet";
 import { cn } from "@/lib/utils";
 
-type Sub = "lunch" | "good";
+type Sub = "lunch" | "gf" | "good";
 
 export function FoodView({ dayId }: { dayId: string }) {
   const [sub, setSub] = useState<Sub>("lunch");
@@ -14,7 +14,7 @@ export function FoodView({ dayId }: { dayId: string }) {
     <div className="px-4 pt-3">
       <h2 className="text-base font-semibold">Food</h2>
       <div className="mt-2 flex gap-2 pb-3">
-        {([["lunch", "Lunch plan"], ["good", "Good food"]] as [Sub, string][]).map(([id, label]) => (
+        {([["lunch", "By day"], ["gf", "Gluten free"], ["good", "Famous"]] as [Sub, string][]).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setSub(id)}
@@ -46,6 +46,13 @@ export function FoodView({ dayId }: { dayId: string }) {
           </div>
           <h3 className="mb-2 font-semibold">{DAYS.find((d) => d.id === pick)?.label}: {DAYS.find((d) => d.id === pick)?.title}</h3>
           <MealList dayId={pick} />
+        </>
+      )}
+
+      {sub === "gf" && (
+        <>
+          <p className="mb-2 text-sm text-muted-foreground">Say celiac when you order. Ask about shared fryers and GF soy sauce.</p>
+          <ul className="space-y-2">{GF_FOOD.map((s) => <SpotRow key={s.name} s={s} />)}</ul>
         </>
       )}
 

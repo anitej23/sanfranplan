@@ -1,5 +1,5 @@
 import { ChevronDown, ExternalLink, Settings } from "lucide-react";
-import { CAR_TIPS, RAIN, RAIN_NOTE, SOURCES, TAHOE_TIPS, TRIP } from "@/data/trip";
+import { CAR_TIPS, FOOD_RULES, RAIN, RAIN_NOTE, SOURCES, TRIP } from "@/data/trip";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -32,7 +32,7 @@ export function MoreView({ onSettings }: { onSettings: () => void }) {
         <p className="mt-2 text-xs text-muted-foreground">Hotel pins on the map are placeholders. Edit them in src/data/trip.ts.</p>
       </Card>
 
-      <Section title="Rain plan" defaultOpen>
+      <Section title="Rain plan">
         <div className="space-y-3">
           {RAIN.map(([day, wet, swap]) => (
             <div key={day} className="text-sm">
@@ -44,8 +44,8 @@ export function MoreView({ onSettings }: { onSettings: () => void }) {
           <p className="text-sm text-muted-foreground">{RAIN_NOTE}</p>
         </div>
       </Section>
-      <Section title="Lake Tahoe notes"><List items={TAHOE_TIPS} /></Section>
-      <Section title="Moving 16 people in four cars"><List items={CAR_TIPS} /></Section>
+      <Section title="Food rules: veg days and gluten free" defaultOpen><List items={FOOD_RULES} /></Section>
+      <Section title="Getting 16 people around"><List items={CAR_TIPS} /></Section>
       <Section title="Sources">
         <ul className="space-y-2 text-sm">
           {SOURCES.map(([t, u]) => (
